@@ -31,6 +31,14 @@
     "react-dom": "19.1.1",
     "@types/react": "19.1.10",
     "@types/react-dom": "19.1.2",
-    "jws": "^3.2.3"
+    "jws": "^3.2.3",
+    "katex": "^0.19.1",
+    "@ai-sdk/provider-utils": {
+      "undici": "^6.29.2"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.6",
+      "deepmerge-ts": "^8.0.2"
+    }
   }
 }

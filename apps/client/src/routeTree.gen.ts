@@ -9,39 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SignupIndexRouteImport } from './routes/signup/index'
-import { Route as SigninIndexRouteImport } from './routes/signin/index'
-import { Route as PricingIndexRouteImport } from './routes/pricing/index'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as ChatIndexRouteImport } from './routes/chat/index'
-import { Route as ExpInfiniRouteImport } from './routes/exp/infini'
 import { Route as ChatCanvasIdRouteImport } from './routes/chat/$canvasId'
+import { Route as ExpInfiniRouteImport } from './routes/exp/infini'
+import { Route as PricingIndexRouteImport } from './routes/pricing/index'
+import { Route as SigninIndexRouteImport } from './routes/signin/index'
+import { Route as SignupIndexRouteImport } from './routes/signup/index'
 import { Route as AccountYour_keysIndexRouteImport } from './routes/account/your_keys/index'
 
-const AboutRoute = AboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignupIndexRoute = SignupIndexRouteImport.update({
-  id: '/signup/',
-  path: '/signup/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SigninIndexRoute = SigninIndexRouteImport.update({
-  id: '/signin/',
-  path: '/signin/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingIndexRoute = PricingIndexRouteImport.update({
-  id: '/pricing/',
-  path: '/pricing/',
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatIndexRoute = ChatIndexRouteImport.update({
@@ -49,14 +34,29 @@ const ChatIndexRoute = ChatIndexRouteImport.update({
   path: '/chat/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatCanvasIdRoute = ChatCanvasIdRouteImport.update({
+  id: '/chat/$canvasId',
+  path: '/chat/$canvasId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExpInfiniRoute = ExpInfiniRouteImport.update({
   id: '/exp/infini',
   path: '/exp/infini',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChatCanvasIdRoute = ChatCanvasIdRouteImport.update({
-  id: '/chat/$canvasId',
-  path: '/chat/$canvasId',
+const PricingIndexRoute = PricingIndexRouteImport.update({
+  id: '/pricing/',
+  path: '/pricing/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninIndexRoute = SigninIndexRouteImport.update({
+  id: '/signin/',
+  path: '/signin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignupIndexRoute = SignupIndexRouteImport.update({
+  id: '/signup/',
+  path: '/signup/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountYour_keysIndexRoute = AccountYour_keysIndexRouteImport.update({
@@ -70,11 +70,11 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/chat/$canvasId': typeof ChatCanvasIdRoute
   '/exp/infini': typeof ExpInfiniRoute
-  '/chat': typeof ChatIndexRoute
-  '/pricing': typeof PricingIndexRoute
-  '/signin': typeof SigninIndexRoute
-  '/signup': typeof SignupIndexRoute
-  '/account/your_keys': typeof AccountYour_keysIndexRoute
+  '/chat/': typeof ChatIndexRoute
+  '/pricing/': typeof PricingIndexRoute
+  '/signin/': typeof SigninIndexRoute
+  '/signup/': typeof SignupIndexRoute
+  '/account/your_keys/': typeof AccountYour_keysIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -106,11 +106,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/chat/$canvasId'
     | '/exp/infini'
-    | '/chat'
-    | '/pricing'
-    | '/signin'
-    | '/signup'
-    | '/account/your_keys'
+    | '/chat/'
+    | '/pricing/'
+    | '/signin/'
+    | '/signup/'
+    | '/account/your_keys/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -149,13 +149,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -163,39 +156,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/signup/': {
-      id: '/signup/'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signin/': {
-      id: '/signin/'
-      path: '/signin'
-      fullPath: '/signin'
-      preLoaderRoute: typeof SigninIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing/': {
-      id: '/pricing/'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingIndexRouteImport
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat/': {
       id: '/chat/'
       path: '/chat'
-      fullPath: '/chat'
+      fullPath: '/chat/'
       preLoaderRoute: typeof ChatIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/exp/infini': {
-      id: '/exp/infini'
-      path: '/exp/infini'
-      fullPath: '/exp/infini'
-      preLoaderRoute: typeof ExpInfiniRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat/$canvasId': {
@@ -205,10 +177,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChatCanvasIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/exp/infini': {
+      id: '/exp/infini'
+      path: '/exp/infini'
+      fullPath: '/exp/infini'
+      preLoaderRoute: typeof ExpInfiniRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing/': {
+      id: '/pricing/'
+      path: '/pricing'
+      fullPath: '/pricing/'
+      preLoaderRoute: typeof PricingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin/': {
+      id: '/signin/'
+      path: '/signin'
+      fullPath: '/signin/'
+      preLoaderRoute: typeof SigninIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signup/': {
+      id: '/signup/'
+      path: '/signup'
+      fullPath: '/signup/'
+      preLoaderRoute: typeof SignupIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account/your_keys/': {
       id: '/account/your_keys/'
       path: '/account/your_keys'
-      fullPath: '/account/your_keys'
+      fullPath: '/account/your_keys/'
       preLoaderRoute: typeof AccountYour_keysIndexRouteImport
       parentRoute: typeof rootRouteImport
     }

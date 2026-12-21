@@ -1,156 +1,95 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { signinFormSchema, type SigninSchemaType } from "@/lib/auth-schema";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { toast } from "sonner";
-import { signIn, useSession } from "@/lib/auth-client";
-import { GoogleIcon } from "@/icons";
-import { SpinnerCustom } from "@/components/ui/spinner";
+import { signIn } from "@/lib/auth-client";
+import { FormError, GoogleButton, OrDivider, PasswordField, SubmitButton, TextField } from "@/components/auth/fields";
+
+const NETWORK_ERROR = "We couldn’t reach the server. Check your connection and try again.";
+
+function signinErrorMessage(error: { code?: string; message?: string }) {
+  if (error.code === "INVALID_EMAIL_OR_PASSWORD") return "That email and password don’t match. Try again.";
+  return error.message || "Something went wrong. Try again.";
+}
 
 export default function SigninForm() {
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const { data: session } = useSession();
-
-  const form = useForm<SigninSchemaType>({
+  const navigate = useNavigate();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SigninSchemaType>({
     resolver: zodResolver(signinFormSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
+    defaultValues: { email: "", password: "" },
   });
-
-  const togglePassword = () => setPasswordVisible(!passwordVisible);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [googlePending, setGooglePending] = useState(false);
+  const busy = isSubmitting || googlePending;
 
   async function onSubmit(data: SigninSchemaType) {
+    setFormError(null);
     try {
       const res = await signIn.email(data);
-      if (!res.data) {
-        toast("Signin failed", {
-          description: res.error?.message || "Something went wrong!",
-          action: {
-            label: "OK!",
-            onClick: () => {},
-          },
-        });
+      if (res.error) {
+        setFormError(signinErrorMessage(res.error));
+        return;
       }
-      if (res.data) {
-        toast("Signin Successful", {
-          description: "Experience the truly infinite chat!!",
-          action: {
-            label: "OK!",
-            onClick: () => {},
-          },
-        });
-      }
-    } catch (error: unknown) {
-      console.log("error", error);
-      toast("Signin failed", {
-        description: "Something went wrong!",
-        action: {
-          label: "OK!",
-          onClick: () => {},
-        },
+      navigate({ to: "/chat" });
+    } catch {
+      setFormError(NETWORK_ERROR);
+    }
+  }
+
+  async function onGoogle() {
+    setFormError(null);
+    setGooglePending(true);
+    try {
+      const res = await signIn.social({
+        provider: "google",
+        callbackURL: import.meta.env.VITE_HOME_URL || window.location.origin,
       });
+      // On success the browser leaves for Google, so only failures come back here.
+      if (res?.error) {
+        setFormError(res.error.message || "Google sign-in didn’t work. Try again.");
+        setGooglePending(false);
+      }
+    } catch {
+      setFormError(NETWORK_ERROR);
+      setGooglePending(false);
     }
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 items-center w-[85%]">
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input placeholder="you@example.com" type="email" {...field} />
-              </FormControl>
-              <FormDescription>We&apos;ll never share your email.</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+    <div className="flex flex-col">
+      <GoogleButton onClick={onGoogle} pending={googlePending} disabled={busy} />
+      <OrDivider />
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+        <TextField
+          id="signin-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          error={errors.email?.message}
+          disabled={busy}
+          {...register("email")}
         />
-
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem className="relative">
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input type={passwordVisible ? "text" : "password"} placeholder="••••••••" {...field} />
-              </FormControl>
-              <button
-                type="button"
-                onClick={togglePassword}
-                className="absolute right-3 top-[30px] text-sm text-muted-foreground"
-              >
-                {passwordVisible ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
-              </button>
-              <FormDescription>Must be at least 8 characters</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+        <PasswordField
+          id="signin-password"
+          label="Password"
+          autoComplete="current-password"
+          placeholder="Your password"
+          className="mt-4"
+          error={errors.password?.message}
+          disabled={busy}
+          {...register("password")}
         />
-
-        <Button type="submit" className="w-full text-zinc-950" disabled={form.formState.isSubmitting || !!session}>
-          {(form.formState.isSubmitting && !session) && <SpinnerCustom />}
-          Sign In
-        </Button>
-
-        <div className="w-full relative bg-zinc-800 h-px flex justify-center">
-          <span className="absolute -top-[24px] px-[14px] py-[10px] rounded-full font-semibold text-base bg-zinc-950">
-            or
-          </span>
-        </div>
-
-        <Button
-          type="button"
-          className="bg-inherit border border-[#2F2F31] hover:bg-zinc-900 w-full text-zinc-300"
-          disabled={isGoogleLoading || !!session}
-          onClick={async () => {
-            setIsGoogleLoading(true);
-            try {
-              const result = await signIn.social({
-                provider: "google",
-                callbackURL: import.meta.env.VITE_HOME_URL || window.location.origin,
-              });
-
-              // Check if there's an error in the response
-              if (result?.error) {
-                toast("Sign in failed", {
-                  description: result.error.message || "Something went wrong!",
-                  action: {
-                    label: "OK!",
-                    onClick: () => {},
-                  },
-                });
-                return;
-              }
-            } catch (e) {
-              console.error("Sign in error:", e);
-              toast("Something went wrong!", {
-                description: "Please try again after some time.",
-                action: {
-                  label: "OK!",
-                  onClick: () => {},
-                },
-              });
-            } finally {
-              setIsGoogleLoading(false);
-            }
-          }}
-        >
-          {(isGoogleLoading && !session) ? <SpinnerCustom /> : <GoogleIcon className="w-5! h-5!" />}
-          <span>Continue with Google</span>
-        </Button>
+        {formError ? <FormError className="mt-4">{formError}</FormError> : null}
+        <SubmitButton pending={isSubmitting} pendingLabel="Logging in…" disabled={googlePending} className="mt-5">
+          Log in
+        </SubmitButton>
       </form>
-    </Form>
+    </div>
   );
 }

@@ -20,7 +20,12 @@ function RootComponent() {
   const clear = useSessionStore((s) => s.clear);
   const location = useLocation();
   const showSidebar = ["/chat"].some((p) => location.pathname.startsWith(p));
-  const hideTopBar = ["/signin", "/signup", "/chat"].some((p) => location.pathname.startsWith(p));
+  // v2 marketing pages (landing, About, Pricing) and auth pages draw their own nav, so the old app bar is hidden there.
+  // "/" is an exact match because every path starts with "/".
+  const isLanding = location.pathname === "/";
+  const hideTopBar =
+    isLanding ||
+    ["/about", "/pricing", "/signin", "/signup", "/chat"].some((p) => location.pathname.startsWith(p));
 
   useEffect(() => {
     const user = session?.data?.user;
@@ -150,7 +155,8 @@ function RootComponent() {
           <div className="flex">
             {showSidebar && <AppSidebar />}
 
-            <SidebarInset className="flex-1">
+            {/* min-w-0: a flex item defaults to min-width:auto, so one wide child could widen every page */}
+            <SidebarInset className="min-w-0 flex-1">
               <Outlet />
               <Toaster />
             </SidebarInset>

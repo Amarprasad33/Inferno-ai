@@ -7,8 +7,8 @@ type ConversationDetailState = {
   loading: boolean;
   error: string | null;
   loadDetail: (conversationId: string) => Promise<void>;
-  updateConversationTitleLocally: (id: string, title: string) => Promise<void>;
-  clearIfDeleted: (id: string) => Promise<void>;
+  updateConversationTitleLocally: (id: string, title: string) => void;
+  clearIfDeleted: (id: string) => void;
   reset: () => void;
 };
 

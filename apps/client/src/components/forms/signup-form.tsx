@@ -1,189 +1,122 @@
-// components/forms/signup-form.tsx
-"use client";
-
+import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { signupFormSchema, type SignupSchemaType } from "@/lib/auth-schema";
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage, FormDescription } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { toast } from "sonner";
 import { signIn, signUp } from "@/lib/auth-client";
-import { useNavigate } from "@tanstack/react-router";
-import { GoogleIcon } from "@/icons";
+import { cn } from "@/lib/utils";
+import { focusRing } from "@/components/landing/styles";
+import { FormError, GoogleButton, OrDivider, PasswordField, SubmitButton, TextField } from "@/components/auth/fields";
+
+const NETWORK_ERROR = "We couldn’t reach the server. Check your connection and try again.";
 
 export default function SignupForm() {
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const navigate = useNavigate();
-  //   const { toast } = useToast();
-  // const router = useRouter();
-
-  const form = useForm<SignupSchemaType>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignupSchemaType>({
     resolver: zodResolver(signupFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      password: "",
-    },
+    defaultValues: { name: "", email: "", password: "" },
   });
-
-  const togglePassword = () => setPasswordVisible(!passwordVisible);
+  const [formError, setFormError] = useState<ReactNode>(null);
+  const [emailTaken, setEmailTaken] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
+  const busy = isSubmitting || googlePending;
 
   async function onSubmit(data: SignupSchemaType) {
+    setFormError(null);
+    setEmailTaken(false);
     try {
       const res = await signUp.email(data);
-      toast("Signup successful. Welcome!");
-      navigate({ to: "/" });
-      if (!res.data) {
-        toast("Signup failed", {
-          description: res.error?.message || "Something went wrong!",
-          action: {
-            label: "OK!",
-            onClick: () => {},
-          },
-        });
+      if (res.error) {
+        if (res.error.code?.startsWith("USER_ALREADY_EXISTS")) {
+          setEmailTaken(true);
+          setFormError(
+            <>
+              An account with this email already exists.{" "}
+              <Link
+                to="/signin"
+                search={{ isGuestModePreview: undefined }}
+                className={cn("text-inf-fg underline underline-offset-2", focusRing)}
+              >
+                Log in instead
+              </Link>
+            </>
+          );
+          return;
+        }
+        setFormError(res.error.message || "Something went wrong. Try again.");
+        return;
       }
-      //   if (response.status === 200) {
-      //     router.push('/');
-      //   } else {
-      //     throw new Error('Signup failed');
-      //   }
-    } catch (error: unknown) {
-      console.log("error", error);
-      toast("Signup failed", {
-        description: "Something went wrong!",
-        action: {
-          label: "OK!",
-          onClick: () => console.log("Undo"),
-        },
+      // Step 2 of sign-up: add a key so the canvas can call a model.
+      navigate({ to: "/account/your_keys" });
+    } catch {
+      setFormError(NETWORK_ERROR);
+    }
+  }
+
+  async function onGoogle() {
+    setFormError(null);
+    setGooglePending(true);
+    try {
+      const res = await signIn.social({
+        provider: "google",
+        callbackURL: import.meta.env.VITE_HOME_URL || window.location.origin,
       });
+      if (res?.error) {
+        setFormError(res.error.message || "Google sign-up didn’t work. Try again.");
+        setGooglePending(false);
+      }
+    } catch {
+      setFormError(NETWORK_ERROR);
+      setGooglePending(false);
     }
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 items-center w-[85%]">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Name</FormLabel>
-              <FormControl>
-                <Input placeholder="John Doe" {...field} />
-              </FormControl>
-              <FormDescription>Enter your full name</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+    <div className="flex flex-col">
+      <GoogleButton onClick={onGoogle} pending={googlePending} disabled={busy} />
+      <OrDivider />
+      <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+        <TextField
+          id="signup-name"
+          label="Name"
+          autoComplete="name"
+          placeholder="Your name"
+          error={errors.name?.message}
+          disabled={busy}
+          {...register("name")}
         />
-
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input placeholder="you@example.com" type="email" {...field} />
-              </FormControl>
-              <FormDescription>We&apos;ll never share your email.</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+        <TextField
+          id="signup-email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@company.com"
+          className="mt-4"
+          error={errors.email?.message}
+          invalid={emailTaken}
+          disabled={busy}
+          {...register("email")}
         />
-
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem className="relative">
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input type={passwordVisible ? "text" : "password"} placeholder="••••••••" {...field} />
-              </FormControl>
-              <button
-                type="button"
-                onClick={togglePassword}
-                className="absolute right-3 top-[30px] text-sm text-muted-foreground"
-              >
-                {passwordVisible ? <EyeOffIcon size={18} /> : <EyeIcon size={18} />}
-              </button>
-              <FormDescription>Must be at least 8 characters</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
+        <PasswordField
+          id="signup-password"
+          label="Password"
+          autoComplete="new-password"
+          placeholder="Create a password"
+          hint="At least 8 characters"
+          className="mt-4"
+          error={errors.password?.message}
+          disabled={busy}
+          {...register("password")}
         />
-
-        {/* // For multi-select \\
-            <FormField
-            control={form.control}
-            name="vehicleModel"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Vehicle model</FormLabel>
-                <FormControl>
-                  <MultiSelect 
-                    selected={field.value}
-                    options={models}
-                    onChange={(selectedValues) => { field.onChange(selectedValues); }}
-                    placeholderText="model"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-        /> */}
-
-        <Button type="submit" className="w-full text-zinc-950">
-          Sign Up
-        </Button>
-
-        <div className="w-full relative bg-zinc-800 h-px flex justify-center">
-          <span className="absolute -top-[24px] px-[14px] py-[10px] rounded-full font-semibold text-base bg-zinc-950">
-            or
-          </span>
-        </div>
-
-        <Button
-          type="button"
-          className="bg-inherit border border-[#2F2F31] hover:bg-zinc-900 w-full text-zinc-300"
-          onClick={async () => {
-            try {
-              const result = await signIn.social({
-                provider: "google",
-                callbackURL: import.meta.env.VITE_HOME_URL || window.location.origin,
-              });
-
-              // Check if there's an error in the response
-              if (result?.error) {
-                toast("Sign in failed", {
-                  description: result.error.message || "Something went wrong!",
-                  action: {
-                    label: "OK!",
-                    onClick: () => {},
-                  },
-                });
-                return;
-              }
-            } catch (e) {
-              console.error("Sign in error:", e);
-              toast("Something went wrong!", {
-                description: "Please try again after some time.",
-                action: {
-                  label: "OK!",
-                  onClick: () => {},
-                },
-              });
-            }
-          }}
-        >
-          <GoogleIcon className="w-5! h-5!" />
-          <span>Continue with Google</span>
-        </Button>
+        {formError ? <FormError className="mt-4">{formError}</FormError> : null}
+        <SubmitButton pending={isSubmitting} pendingLabel="Creating account…" disabled={googlePending} className="mt-5">
+          Create account
+        </SubmitButton>
       </form>
-    </Form>
+    </div>
   );
 }
