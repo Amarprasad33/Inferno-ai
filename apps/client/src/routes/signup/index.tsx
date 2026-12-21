@@ -1,50 +1,49 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { AuthLayout } from "@/components/auth/auth-layout";
 import SignupForm from "@/components/forms/signup-form";
-import { InfernoLogoSmall } from "@/icons";
-import { Dithering } from "@paper-design/shaders-react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { btnGhost } from "@/components/landing/styles";
 
 export const Route = createFileRoute("/signup/")({
-  component: RouteComponent,
+  component: SignupPage,
 });
 
-function RouteComponent() {
-  const navigate = useNavigate();
+function SignupPage() {
   return (
-    <div className="inset-0 relative flex justify-center items-center h-screen">
-      <div className="absolute inset-0 h-full w-full flex justify-center items-center">
-        <Dithering
-          className="h-full w-full"
-          // height={500}
-          colorBack="#00000000"
-          colorFront="#727374"
-          shape="swirl"
-          type="8x8"
-          size={1}
-          speed={1.18}
-          scale={4}
-        />
+    <AuthLayout
+      switchPrompt="Have an account?"
+      switchAction={
+        <Link to="/signin" search={{ isGuestModePreview: undefined }} className={btnGhost("sm")}>
+          Log in
+        </Link>
+      }
+      caption="Branch your AI chats on an infinite canvas."
+      captionNote="Public beta · v1.0"
+    >
+      <SignupSteps />
+      <h1 className="text-2xl font-normal leading-[1.25] tracking-[-0.02em] text-white">Create your account</h1>
+      <p className="mt-2 text-sm leading-normal text-inf-fg-2">
+        Next, you’ll add an OpenAI or Groq key to start chatting.
+      </p>
+      <div className="mt-7">
+        <SignupForm />
       </div>
-      <div className="form-container mx-auto my-auto border border-[#1a1a1a] w-[80%] sm:w-[60%] md:w-[40%] lg:w-[30%] max-w-100 px-6 py-8 z-40 bg-zinc-950 flex flex-col">
-        <div className="cursor-pointer block mx-auto mb-2" onClick={() => navigate({ to: "/" })}>
-          <InfernoLogoSmall className="text-white" />
-        </div>
-        <div className="space-y-1 text-center mb-4">
-          <h1 className="text-xl! font-semibold text-zinc-200 tracking-tight">Create Your Account.</h1>
-          <p className="text-sm text-gray-400">Please fill in the details to get started.</p>
-        </div>
-        <div className="flex flex-col items-center">
-          <SignupForm />
-          <div className="flex gap-2 mt-6">
-            <span>Already have an account?</span>
-            <span
-              className="font-medium text-[#297BE6] hover:text-[#6a97dc] hover:underline cursor-pointer"
-              onClick={() => navigate({ to: "/signin", search: { isGuestModePreview: undefined } })}
-            >
-              Sign In
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
+  );
+}
+
+/** Sign-up is step 1 of 2; adding an API key is step 2, so people know what comes next. */
+function SignupSteps() {
+  return (
+    <ol aria-label="Sign-up steps" className="mb-5 flex items-center gap-2.5 font-geist-mono text-[11px] leading-4 text-inf-fg-3">
+      <li aria-current="step" className="flex items-center gap-1.5 text-inf-fg">
+        <span className="flex size-[18px] items-center justify-center rounded-full bg-[#ededed] text-[10px] text-inf-bg">1</span>
+        Account
+      </li>
+      <li aria-hidden="true" className="h-px w-6 bg-inf-line-3" />
+      <li className="flex items-center gap-1.5">
+        <span className="flex size-[18px] items-center justify-center rounded-full border border-inf-line-3 text-[10px]">2</span>
+        API key
+      </li>
+    </ol>
   );
 }

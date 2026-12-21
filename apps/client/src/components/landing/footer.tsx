@@ -1,104 +1,83 @@
+import { Link } from "@tanstack/react-router";
+import { Github } from "lucide-react";
 import { InfernoLogoSmall } from "@/icons";
-import { useNavigate } from "@tanstack/react-router";
+import { cn } from "@/lib/utils";
+import { AUTHOR_URL, FOOTER_COLUMNS, REPO_URL } from "./content";
+import { RailMarks, SmartLink } from "./primitives";
+import { focusRing, frameRule } from "./styles";
 
-export default function Footer() {
-  const navigate = useNavigate();
+const footerLink = cn(
+  "text-[13px] font-medium leading-[18px] text-neutral-300 transition-colors duration-150 hover:text-white",
+  focusRing
+);
+
+export function LandingFooter() {
   return (
-    <footer className="relative bg-black border-t border-zinc-900 pt-16 pb-8 px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
-        <div className="col-span-1">
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex gap-2 items-center cursor-pointer" onClick={() => navigate({ to: "/" })}>
-              <span className="bg-white p-[6px] rounded-[8px]">
-                <InfernoLogoSmall className="w-6 h-6 text-black " />
-              </span>
-              <div className="font-space-grotesk font-semibold text-2xl">
-                Inferno<span className="text-[#297BE6]">AI</span>
-              </div>
-            </div>
-          </div>
-          <p className="text-zinc-500 text-sm leading-relaxed">
-            The infinite workspace for the next generation of AI orchestration. Designed for power users.
+    <footer className={cn(frameRule, "px-[clamp(20px,5vw,64px)] pt-16")}>
+      <RailMarks />
+
+      <div className="flex flex-wrap justify-between gap-x-12 gap-y-10">
+        <div className="flex max-w-[340px] flex-[1_1_280px] flex-col items-start gap-3">
+          <Link to="/" aria-label="Inferno home" className={cn("flex items-center gap-[9px] text-inf-fg", focusRing)}>
+            <InfernoLogoSmall aria-hidden="true" className="h-[21px] w-[22px] text-white" />
+            <span className="text-base font-medium tracking-[-0.01em]">Inferno</span>
+          </Link>
+          <p className="text-[13px] leading-[1.6] text-inf-fg-3">
+            An infinite canvas for branching AI conversations. Bring your own OpenAI or Groq key.
           </p>
         </div>
 
-        <div>
-          <h4 className="font-bold text-white mb-6">Product</h4>
-          <ul className="space-y-4 text-sm text-zinc-500">
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Changelog
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Documentation
-              </a>
-            </li>
-            <li>
-              <a href="/pricing" className="hover:text-zinc-300 transition-colors">
-                Pricing
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Enterprise
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-white mb-6">Company</h4>
-          <ul className="space-y-4 text-sm text-zinc-500">
-            <li>
-              <a href="/about" className="hover:text-zinc-300 transition-colors">
-                About
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Blog
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Careers
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Contact
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-white mb-6">Legal</h4>
-          <ul className="space-y-4 text-sm text-zinc-500">
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Privacy Policy
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Terms of Service
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-zinc-300 transition-colors">
-                Cookie Policy
-              </a>
-            </li>
-          </ul>
-        </div>
+        <nav aria-label="Footer" className="grid flex-[0_1_470px] grid-cols-3 gap-6">
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.title} className="flex flex-col items-start gap-3">
+              <span className="mb-1 text-xs leading-4 text-[#808080]">{column.title}</span>
+              {column.links.map((link) => (
+                <SmartLink key={link.label} link={link} className={footerLink} />
+              ))}
+            </div>
+          ))}
+        </nav>
       </div>
 
-      <div className="max-w-7xl mx-auto pt-8 border-t border-zinc-900 justify-center flex flex-col md:flex-row items-center gap-4">
-        <p className="text-zinc-600 text-xs text-center">© 2024 Inferno AI Inc. All rights reserved.</p>
+      <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-inf-line py-[18px]">
+        <p className="text-xs leading-4 text-inf-fg-3">
+          © {new Date().getFullYear()} Inferno. Designed and built by{" "}
+          <a
+            href={AUTHOR_URL}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(
+              "font-medium text-neutral-300 underline decoration-[#4a4a4a] underline-offset-[3px] transition-colors hover:text-white",
+              focusRing
+            )}
+          >
+            Amar
+          </a>
+          .
+        </p>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Inferno on GitHub"
+          className={cn(
+            "flex size-8 items-center justify-center rounded text-inf-fg-3 transition-colors duration-150 hover:text-white",
+            focusRing
+          )}
+        >
+          <Github aria-hidden="true" className="size-[15px]" strokeWidth={1.75} />
+        </a>
       </div>
+
+      {/* Wordmark fades out toward the bottom edge of the frame */}
+      {/* Sized by viewport width (never a fixed minimum) so the word can't push the page wider than a phone */}
+      <div aria-hidden="true" className="mt-4 flex h-[clamp(40px,14vw,200px)] min-w-0 select-none justify-center overflow-hidden">
+        <span className="-mt-[0.14em] block bg-[linear-gradient(180deg,#2c2c2c_20%,#1c1c1c_55%,rgba(13,13,13,0)_78%)] bg-clip-text text-[clamp(56px,21vw,300px)] font-medium leading-none tracking-[-0.055em] text-transparent">
+          Inferno
+        </span>
+      </div>
+
+      <RailMarks edge="bottom" />
     </footer>
   );
 }
