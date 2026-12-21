@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { InfernoLogoSmall } from "@/icons";
-import { useSession } from "@/lib/auth-client";
+import { signOut, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS } from "./content";
 import { SmartLink } from "./primitives";
@@ -34,9 +34,14 @@ export function LandingNav() {
 
       <div className="flex items-center gap-2.5">
         {signedIn ? (
-          <Link to="/chat" className={btnPrimary("sm")}>
-            Open canvas
-          </Link>
+          <>
+            <button type="button" onClick={() => signOut()} className={btnGhost("sm")}>
+              Log out
+            </button>
+            <Link to="/chat" className={btnPrimary("sm")}>
+              Open canvas
+            </Link>
+          </>
         ) : (
           <>
             <Link to="/signin" search={{ isGuestModePreview: undefined }} className={btnGhost("sm")}>
